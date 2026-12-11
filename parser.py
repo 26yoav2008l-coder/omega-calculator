@@ -29,9 +29,30 @@ OPERATORS: dict[str, type[Operator]]= {
 }
 symbol = ('(',')','.',' ')
 
+def main() -> None:
+    expression = input("Enter an expression to calculate: ")
+    while 'END' not in expression:
+        try:
+            result = parse(expression)
+        except ValueError as e:
+            print(f"Invalid expression: {e}")
+            return
+        print(result)
+        print('enter another expression, or "END" to end run')
+        expression = input("Enter an expression to calculate: ")
 
-
-
+def parse(expression: str) -> float:
+    valid_input(expression)
+    expression = list(expression.replace(" ",""))
+    expression = convert_char_to_tokens(expression)
+    while '(' in expression:
+        index_open, index_close = find_sub_expression(expression.copy())
+        sub_result = convert_sub_to_one_operand(expression[index_open + 1 : index_close])
+        del expression[index_open: index_close + 1]
+        expression.insert(index_open, sub_result)
+    if not '(' in expression and not ')' in expression:
+        return convert_sub_to_one_operand(expression).evaluate()
+    raise ValueError(f"Invalid character: not matching parentheses")
 
 def find_sub_expression(expression: list) -> tuple[int, int]:
     if '(' in expression and not ')' in expression:
@@ -103,8 +124,9 @@ def convert_char_to_tokens(expression: list[str]) -> list:
     return tokens
 
 
+def valid_input(expression: str) -> None:
+    for char in expression:
+        if char not in OPERATORS and char not in symbol and (not char.isdigit()):
+            raise ValueError(f"Invalid character: {char}")
 
-
-
-
-
+main()
