@@ -48,7 +48,24 @@ def find_sub_expression(expression: list) -> tuple[int, int]:
         return index_open, index_close
 
 
-
+def convert_sub_to_one_operand(expression: list) -> Token:
+    if len(expression) == 0:
+        raise ValueError(f"syntax: no expression between parentheses")
+    operators_in_expression = arrange_operators(expression)
+    length = len(operators_in_expression)
+    for _ in range(length):
+        op_symbol = operators_in_expression.pop(0)
+        op_class = OPERATORS[op_symbol]
+        index_operator = expression.index(op_symbol)
+        if issubclass(op_class, BinaryOperator):
+            token_1 = expression[index_operator - 1]
+            token_2 = expression[index_operator + 1]
+            new_token = OPERATORS[op_symbol](token_1,token_2)
+            del expression[index_operator - 1 : index_operator + 2]
+            expression.insert(index_operator - 1, new_token)
+        else:
+            pass
+    return Operand(expression[0].evaluate())
 
 def arrange_operators(expression: list) -> list[str]:
     operators_in_expression = []
