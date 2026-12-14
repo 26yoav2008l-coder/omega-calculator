@@ -22,9 +22,9 @@ OPERATORS: dict[str, type[Operator]]= {
     "/": DivideOperator,
     "^": PowerOperator,
     "%": ModuloOperator,
-    "&": MaxOperator,
-    "@": MinOperator,
-    "$": AvgOperator,
+    "$": MaxOperator,
+    "&": MinOperator,
+    "@": AvgOperator,
     "!":FactorialOperator,
 }
 symbol = ('(',')','.',' ')
