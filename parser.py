@@ -12,7 +12,9 @@ from operators import (
     PowerOperator,
     SubOperator,
     UnaryMinusOperator,
-    FactorialOperator, BinaryOperator
+    FactorialOperator,
+    BinaryOperator,
+    MinusSignOperator
 )
 
 OPERATORS: dict[str, type[Operator]]= {
@@ -107,7 +109,15 @@ def arrange_operators(expression: list) -> list[str]:
         expression = new_expression.copy()
     return operators_in_expression
 
-def treat_unary_minus(expression: list, new_sign: str) -> list:
+
+def _resolve_operator_key(operator_cls: type) -> str:
+    for key, cls in OPERATORS.items():
+        if cls is operator_cls:
+            return key
+    raise KeyError(f"Operator class {operator_cls.__name__} is not registered in OPERATORS")
+
+def treat_unary_minus(expression: list) -> list:
+    new_sign :str = _resolve_operator_key(UnaryMinusOperator)
     if expression[0] == '-' :
         count: int = 0
         while expression[0] == '-':
@@ -117,7 +127,8 @@ def treat_unary_minus(expression: list, new_sign: str) -> list:
             expression.insert(0, new_sign)
     return expression
 
-def treat_sign_minus(expression: list, new_sign: str) -> list:
+def treat_sign_minus(expression: list) -> list:
+    new_sign :str = _resolve_operator_key(MinusSignOperator)
     i :int = 0
     while i < (len(expression) - 1):
         if expression[i] in OPERATORS.keys():
