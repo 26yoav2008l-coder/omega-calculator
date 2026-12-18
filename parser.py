@@ -109,6 +109,14 @@ def arrange_operators(expression: list) -> list[str]:
         expression = new_expression.copy()
     return operators_in_expression
 
+def generate_new_minus_signs() -> None:
+    candidates = ("§", "¤", "¶", "¦", "±", "¬", "°")
+    used = set(OPERATORS.keys())
+    selected = [ch for ch in candidates if ch not in used]
+    if len(selected) < 2:
+        raise RuntimeError("Not enough unused operator symbols available")
+    OPERATORS[selected[0]] = UnaryMinusOperator
+    OPERATORS[selected[1]] = MinusSignOperator
 
 def _resolve_operator_key(operator_cls: type) -> str:
     for key, cls in OPERATORS.items():
