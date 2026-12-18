@@ -107,6 +107,35 @@ def arrange_operators(expression: list) -> list[str]:
         expression = new_expression.copy()
     return operators_in_expression
 
+def treat_unary_minus(expression: list, new_sign: str) -> list:
+    if expression[0] == '-' :
+        count: int = 0
+        while expression[0] == '-':
+            count = (count + 1) % 2
+            expression = expression[1:]
+        if count == 1:
+            expression.insert(0, new_sign)
+    return expression
+
+def treat_sign_minus(expression: list, new_sign: str) -> list:
+    i :int = 0
+    while i < (len(expression) - 1):
+        if expression[i] in OPERATORS.keys():
+            count: int = 0
+            while i + 1 + count < len(expression) and expression[i + 1 + count] == '-':
+                count += 1
+            if count>0:
+                if i + 1 + count > len(expression) - 1 or not isinstance(expression[i + 1 + count],Operand):
+                    raise SyntaxError(f"Syntax error: sign minus sign must be tied to Operand only")
+                del expression[i + 1 : i + 1 + count]
+                if count % 2 == 1:
+                    expression.insert(i + 1, new_sign)
+                    i += 1
+        i += 1
+    return expression
+
+
+
 def convert_char_to_tokens(expression: list[str]) -> list:
     tokens = []
     num_str = ""
