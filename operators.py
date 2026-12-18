@@ -165,6 +165,15 @@ class FactorialOperator(UnaryOperator):
 
 
 class UnaryMinusOperator(UnaryOperator):
+    level = 2.5
+
+    def __init__(self, token: Token):
+        super().__init__("right", token)
+
+    def evaluate(self) -> float:
+        return -self.token.evaluate()
+
+class MinusSignOperator(UnaryOperator):
     level = 7
 
     def __init__(self, token: Token):
