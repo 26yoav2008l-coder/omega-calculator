@@ -36,7 +36,8 @@ class UnaryOperator(Operator, ABC):
         super().__init__()
         self.token = token
         self.associativity = associativity
-
+    def get_associativity(self) -> str:
+        return self.associativity
     @abstractmethod
     def evaluate(self):
         pass
