@@ -15,6 +15,7 @@ from operators import (
     FactorialOperator,
     MinusSignOperator,
     TildaOperator,
+    SumOperator,
     BinaryOperator,UnaryOperator
 )
 
@@ -43,6 +44,7 @@ def set_valid_to_use_operators()-> dict[str, type[Operator]]:
         "@": AvgOperator,
         "!": FactorialOperator,
         "~": TildaOperator,
+        "#": SumOperator,
     }
     return operators
 
