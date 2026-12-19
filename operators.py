@@ -194,3 +194,16 @@ class MinusSignOperator(UnaryOperator):
     @classmethod
     def get_associativity(cls) -> str:
         return "right"
+
+class TildaOperator(UnaryOperator):
+    level = 6
+
+    def __init__(self, token: Token):
+        super().__init__("right", token)
+
+    def evaluate(self) -> float:
+        return -self.token.evaluate()
+
+    @classmethod
+    def get_associativity(cls) -> str:
+        return "right"

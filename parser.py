@@ -14,6 +14,7 @@ from operators import (
     UnaryMinusOperator,
     FactorialOperator,
     MinusSignOperator,
+    TildaOperator,
     BinaryOperator,UnaryOperator
 )
 
@@ -28,6 +29,7 @@ OPERATORS: dict[str, type[Operator]]= {
     "&": MinOperator,
     "@": AvgOperator,
     "!":FactorialOperator,
+    "~":TildaOperator,
 }
 symbol = ('(',')','.',' ')
 
