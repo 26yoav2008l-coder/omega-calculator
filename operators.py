@@ -36,11 +36,13 @@ class UnaryOperator(Operator, ABC):
         super().__init__()
         self.token = token
         self.associativity = associativity
-    def get_associativity(self) -> str:
-        return self.associativity
+    @classmethod
+    def get_associativity(cls) -> str:
+        return "left"
     @abstractmethod
     def evaluate(self):
         pass
+
 
 
 class AddOperator(BinaryOperator):
@@ -163,6 +165,9 @@ class FactorialOperator(UnaryOperator):
         for i in range(1, int(op) + 1):
             total = total * i
         return total
+    @classmethod
+    def get_associativity(cls) -> str:
+        return "left"
 
 
 class UnaryMinusOperator(UnaryOperator):
@@ -173,6 +178,9 @@ class UnaryMinusOperator(UnaryOperator):
 
     def evaluate(self) -> float:
         return -self.token.evaluate()
+    @classmethod
+    def get_associativity(cls) -> str:
+        return "right"
 
 class MinusSignOperator(UnaryOperator):
     level = 7
@@ -182,3 +190,7 @@ class MinusSignOperator(UnaryOperator):
 
     def evaluate(self) -> float:
         return -self.token.evaluate()
+
+    @classmethod
+    def get_associativity(cls) -> str:
+        return "right"

@@ -13,8 +13,8 @@ from operators import (
     SubOperator,
     UnaryMinusOperator,
     FactorialOperator,
-    BinaryOperator,
-    MinusSignOperator
+    MinusSignOperator,
+    BinaryOperator,UnaryOperator
 )
 
 OPERATORS: dict[str, type[Operator]]= {
@@ -47,6 +47,7 @@ def parse(expression: str) -> float:
     valid_input(expression)
     expression = list(expression.replace(" ",""))
     expression = convert_char_to_tokens(expression)
+    generate_new_minus_signs()
     while '(' in expression:
         index_open, index_close = find_sub_expression(expression.copy())
         sub_result = convert_sub_to_one_operand(expression[index_open + 1 : index_close])
@@ -74,6 +75,8 @@ def find_sub_expression(expression: list) -> tuple[int, int]:
 def convert_sub_to_one_operand(expression: list) -> Token:
     if len(expression) == 0:
         raise ValueError(f"syntax: no expression between parentheses")
+    expression = treat_unary_minus(expression)
+    expression = treat_sign_minus(expression)
     operators_in_expression = arrange_operators(expression)
     length = len(operators_in_expression)
     for _ in range(length):
@@ -87,7 +90,16 @@ def convert_sub_to_one_operand(expression: list) -> Token:
             del expression[index_operator - 1 : index_operator + 2]
             expression.insert(index_operator - 1, new_token)
         else:
-            pass
+            binery_cls: UnaryOperator = OPERATORS[op_symbol]
+            if binery_cls.get_associativity() == 'left':
+                token = expression[index_operator - 1]
+                del expression[index_operator - 1 : index_operator + 1]
+                expression.insert(index_operator - 1, binery_cls(token))
+            else:
+                token = expression[index_operator + 1]
+                del expression[index_operator : index_operator + 2]
+                expression.insert(index_operator , binery_cls(token))
+
     return Operand(expression[0].evaluate())
 
 def arrange_operators(expression: list) -> list[str]:
