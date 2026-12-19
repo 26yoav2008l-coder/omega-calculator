@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+
 import exceptions
 
 from tokens_operands import Token
@@ -207,3 +208,22 @@ class TildaOperator(UnaryOperator):
     @classmethod
     def get_associativity(cls) -> str:
         return "right"
+
+class SumOperator(UnaryOperator):
+    level = 6
+    def __init__(self, token: Token):
+        super().__init__("left", token)
+    def evaluate(self) -> float:
+        num: float = self.token.evaluate()
+        if num < 0 :
+            raise exceptions.EvaluationError("SumOperator must get only positive numbers")
+        while num > 9:
+            representation: str = str(num)
+            num = 0
+            for char in representation:
+                if char.isdigit():
+                    num += int(char)
+        return num
+    @classmethod
+    def get_associativity(cls) -> str:
+        return "left"
