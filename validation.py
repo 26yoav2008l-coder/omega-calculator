@@ -23,6 +23,33 @@ def valid_num_sequence(expression: list) -> None:
                 raise SyntaxError(f"between two operands there must be an operator: {expression[index]}")
         index += 1
 
+
+def empty_check(expression: list) ->None:
+    for char in expression:
+        if isinstance(char, Operand):
+            return
+    raise SyntaxError(f"No operands in expression: {expression}")
+
+def check_binary_neighbors(expression: list[str], operators: dict[str, type[Operator]], index: int) -> None:
+    if index == 0 or index == len(expression) - 1:
+        raise SyntaxError(f"binary operator must receive two operands: {expression[index]}")
+    char_before = expression[index - 1]
+    char_after = expression[index + 1]
+    if char_after in operators.keys():
+        if not issubclass(operators[char_after], UnaryOperator):
+             raise SyntaxError(
+                f"binary operator {expression[index]} cannot be placed before another binary operator : {char_after} ")
+        unary_cls: type[UnaryOperator] = operators[char_after]
+        if unary_cls.get_associativity() == 'left' or unary_cls.get_level() < operators[expression[index]].get_level():
+            raise SyntaxError(
+                f"binary operator {expression[index]} cannot be placed before unary operator : {char_after} ")
+    if char_before in operators.keys():
+        if issubclass(operators[char_before],UnaryOperator):
+            unary_cls: type[UnaryOperator] = operators[char_before]
+            if unary_cls.get_associativity() == 'right' or unary_cls.get_level() < operators[expression[index]].get_level():
+                raise SyntaxError(
+                    f"binary operator {expression[index]} cannot be placed after unary operator : {char_before} ")
+
 def valid_num(num: str) -> None:
     count = 0
     for char in num:
