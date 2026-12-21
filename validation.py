@@ -23,7 +23,6 @@ def valid_num_sequence(expression: list) -> None:
                 raise SyntaxError(f"between two operands there must be an operator: {expression[index]}")
         index += 1
 
-
 def empty_check(expression: list) ->None:
     for char in expression:
         if isinstance(char, Operand):
@@ -49,6 +48,15 @@ def check_binary_neighbors(expression: list[str], operators: dict[str, type[Oper
             if unary_cls.get_associativity() == 'right' or unary_cls.get_level() < operators[expression[index]].get_level():
                 raise SyntaxError(
                     f"binary operator {expression[index]} cannot be placed after unary operator : {char_before} ")
+
+def one_tilde_only(expression: list[str], operators: dict[str, type[Operator]], index: int) -> None:
+    count: int = 1
+    while index + count < len(expression) and not isinstance(expression[index + count], Operand):
+        if issubclass(operators[expression[index + count]], TildaOperator):
+            raise SyntaxError(f"there cannot appear more than one tilda operator")
+        count += 1
+    if count + index == len(expression):
+        raise SyntaxError(f"operator {expression[index]} must be assigned an operand")
 
 def valid_num(num: str) -> None:
     count = 0
