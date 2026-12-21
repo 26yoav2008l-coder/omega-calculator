@@ -32,6 +32,7 @@ def main() -> None:
             expression = input("Enter an expression to calculate: ")
 
 def set_valid_to_use_operators()-> dict[str, type[Operator]]:
+    """set the representative signs for each operator class"""
     operators = {
         "+": AddOperator,
         "-": SubOperator,
@@ -47,14 +48,38 @@ def set_valid_to_use_operators()-> dict[str, type[Operator]]:
         "#": SumOperator,
     }
     return operators
+
 def set_valid_to_use_symbols()-> list[str]:
+    """set valid char signs in expression other than operators and digits"""
     symbols = ['(', ')', '.', ' ', '\t']
     return symbols
 
 def remove_unwanted_characters(expression: list[str]) -> list[str]:
+    """Return a copy of expression with spaces and tabs removed."""
     return [token for token in expression if token not in (" ", "\t")]
 
 def parse(expression: str) -> float:
+    """Parse and evaluate a mathematical expression string into a float.
+
+        Order:
+            1. Load allowed operators and symbols, then validate all characters.
+            2. Convert characters to tokens, strip spaces/tabs, and run initial
+               input validation.
+            3. Register dynamic symbols for unary and post-operator minus signs.
+            4. by order locate the most inner parentheses pair, fold its contents
+               with convert_sub_to_one_operand, and replace the sub expression with
+               the resulting Operand.
+            5. Verify no unmatched parentheses remain, then evaluate and return
+               the final expression.
+
+        Raises:
+            ValueError: If an unsupported character or malformed number is found.
+            SyntaxError: If parentheses are unmatched, a subexpression is empty,
+            or operator/operand sequencing is invalid.
+            RuntimeError: If no unused symbols remain for dynamic minus signs.
+            exceptions.EvaluationError: If evaluating an operator fails for
+            example, division by zero.
+        """
     operators: dict[str, type[Operator]] = set_valid_to_use_operators()
     symbols: list[str] = set_valid_to_use_symbols()
     valid_characters(expression, operators, symbols)
@@ -73,6 +98,11 @@ def parse(expression: str) -> float:
     raise SyntaxError(f"SyntaxError: not matching parentheses")
 
 def find_sub_expression(expression: list) -> tuple[int, int]:
+    """Return (open_index, close_index) for the innermost balanced parentheses pair.
+
+        Raises:
+            SyntaxError: If parentheses are missing, unmatched, or out of order.
+        """
     if '(' in expression and not ')' in expression:
         raise SyntaxError("SyntaxError: not matching parentheses")
     elif '(' not in expression and ')' in expression:
@@ -88,6 +118,23 @@ def find_sub_expression(expression: list) -> tuple[int, int]:
 
 
 def convert_sub_to_one_operand(expression: list, operators: dict[str, type[Operator]]) -> Token:
+    """Fold a flat token list into a single evaluated Operand.
+
+        Order:
+            1. Reject an empty token list.
+            2. Fold leading unary '-' and post-operator sign-minus chains via treat_unary_minus and treat_sign_minus.
+            3. Validate operator placement and neighbor rules with valid_operator_sequence.
+            4. Order operator symbols by descending precedence via
+               arrange_operators, then by order replace each operator and
+               its operand in with a fitting BinaryOperator or UnaryOperator Tokens.
+            5. Verify a single root token remains and return Operand(root.evaluate()).
+
+        Raises:
+            SyntaxError: If the sub-expression is empty, violates operator sequence
+                rules, or leaves multiple unjoined operands.
+            exceptions.EvaluationError: If evaluating the resulting operator tree
+                fails ,for example, division by zero.
+        """
     if len(expression) == 0:
         raise SyntaxError("SyntaxError: no expression between parentheses")
     expression = treat_unary_minus(expression, operators)
@@ -120,6 +167,7 @@ def convert_sub_to_one_operand(expression: list, operators: dict[str, type[Opera
     return Operand(expression[0].evaluate())
 
 def arrange_operators(expression: list, operators: dict[str, type[Operator]]) -> list[str]:
+    """Return operator symbols ordered by descending precedence, then left-to-right."""
     operators_in_expression = []
     count = 0
     for char in expression:
@@ -139,6 +187,13 @@ def arrange_operators(expression: list, operators: dict[str, type[Operator]]) ->
     return operators_in_expression
 
 def generate_new_minus_signs(operators: dict[str, type[Operator]]) -> dict[str, type[Operator]]:
+    """Assign two unused symbols to UnaryMinusOperator and MinusSignOperator.
+
+        Mutates and returns operators in place.
+
+        Raises:
+            RuntimeError: If fewer than two candidate symbols are unused.
+        """
     candidates = ("§", "¤", "¶", "¦", "±", "¬", "°")
     used = set(operators.keys())
     selected = [ch for ch in candidates if ch not in used]
@@ -149,12 +204,22 @@ def generate_new_minus_signs(operators: dict[str, type[Operator]]) -> dict[str, 
     return operators
 
 def _resolve_operator_key(operator_cls: type, operators: dict[str, type[Operator]]) -> str:
+    """ After adding unused symbols, finds the new representation symbol
+
+        Raises:
+            KeyError: if the symbol was not found in operators.
+    """
     for key, cls in operators.items():
         if cls is operator_cls:
             return key
     raise KeyError(f"Operator class {operator_cls.__name__} is not registered in OPERATORS")
 
 def treat_unary_minus(expression: list, operators: dict[str, type[Operator]]) -> list:
+    """Replace an odd chain of UnaryMinusOperator at the start of an expression with UnaryMinusOperator's new symbol.
+
+        Raises:
+            SyntaxError: If no Operand immediately follows the leading minus chain.
+        """
     new_sign :str = _resolve_operator_key(UnaryMinusOperator, operators)
     index :int = 0
     if expression[0] == '-' :
@@ -169,6 +234,13 @@ def treat_unary_minus(expression: list, operators: dict[str, type[Operator]]) ->
     return expression
 
 def treat_sign_minus(expression: list, operators: dict[str,type[Operator]]) -> list:
+    """Replace an odd chain of SignMinusOperator with SignMinusOperator's new symbol.
+
+        A sign minus is considered as '-' placed to the right of any other operator
+
+        Raises:
+            SyntaxError: If no Operand immediately follows the leading sign minus chain.
+        """
     new_sign :str = _resolve_operator_key(MinusSignOperator, operators)
     i :int = 0
     while i < (len(expression) - 1):
@@ -189,6 +261,7 @@ def treat_sign_minus(expression: list, operators: dict[str,type[Operator]]) -> l
 
 
 def convert_char_to_tokens(expression: list[str]) -> list:
+    """Converts groups of char digits to an Operand"""
     tokens = []
     num_str = ""
     for char in expression:
