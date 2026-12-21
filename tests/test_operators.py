@@ -67,7 +67,7 @@ def test_factorial_edge_cases():
     result = FactorialOperator(Operand(150.0)).evaluate()
     assert result > 0
     assert result != float("inf")
-    assert result == result
+    assert isinstance(result, (int, float))
 
     with pytest.raises(exceptions.EvaluationError):
         FactorialOperator(Operand(-1.0)).evaluate()
@@ -78,7 +78,9 @@ def test_factorial_edge_cases():
 
 
 def test_power_guardrails():
-    assert PowerOperator(Operand(2.0), Operand(100.0)).evaluate() == pytest.approx(2.0**100.0)
+    assert PowerOperator(Operand(2.0), Operand(100.0)).evaluate() == pytest.approx(
+        2.0**100.0
+    )
     with pytest.raises(exceptions.EvaluationError):
         PowerOperator(Operand(2.0), Operand(101.0)).evaluate()
     with pytest.raises(exceptions.EvaluationError):

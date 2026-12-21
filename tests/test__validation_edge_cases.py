@@ -1,7 +1,7 @@
 import pytest
+
 from exceptions import EvaluationError
 from parser import parse
-
 
 INVALID_SYNTAX_EXPRESSIONS = [
     # אופרטורים במיקום לא חוקי (Prefix / Postfix / Binary)

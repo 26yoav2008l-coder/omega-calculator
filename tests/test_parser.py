@@ -1,5 +1,6 @@
-from parser import *
 import pytest
+
+from parser import *
 
 COMPLEX_EXPRESSIONS = [
     ("((2+3)*(4+1))^2 - (18/3)%4 + --2", 625.0),
