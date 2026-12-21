@@ -1,4 +1,5 @@
 from validation import *
+from exceptions import EvaluationError
 from operators import (
     Operator,
     AddOperator,
@@ -23,12 +24,12 @@ def main() -> None:
     while 'END' not in expression:
         try:
             result = parse(expression)
-        except ValueError as e:
+            print(result)
+        except (ValueError, SyntaxError, ZeroDivisionError, TypeError, EvaluationError) as e:
             print(f"Invalid expression: {e}")
-            return
-        print(result)
-        print('enter another expression, or "END" to end run')
-        expression = input("Enter an expression to calculate: ")
+        finally:
+            print('enter another expression, or "END" to end run')
+            expression = input("Enter an expression to calculate: ")
 
 def set_valid_to_use_operators()-> dict[str, type[Operator]]:
     operators = {
@@ -60,10 +61,7 @@ def parse(expression: str) -> float:
     expression = list(expression)
     expression = convert_char_to_tokens(expression)
     expression = remove_unwanted_characters(expression)
-    try:
-        valid_input(expression)
-    except ValueError as e:
-        print(e)
+    valid_input(expression)
     generate_new_minus_signs(operators)
     while '(' in expression:
         index_open, index_close = find_sub_expression(expression.copy())
@@ -72,18 +70,18 @@ def parse(expression: str) -> float:
         expression.insert(index_open, sub_result)
     if not '(' in expression and not ')' in expression:
         return convert_sub_to_one_operand(expression, operators).evaluate()
-    raise ValueError(f"Invalid character: not matching parentheses")
+    raise SyntaxError(f"SyntaxError: not matching parentheses")
 
 def find_sub_expression(expression: list) -> tuple[int, int]:
     if '(' in expression and not ')' in expression:
-        raise ValueError(f"Invalid character: not matching parentheses")
+        raise SyntaxError("SyntaxError: not matching parentheses")
     elif '(' not in expression and ')' in expression:
-        raise ValueError(f"Invalid character: not matching parentheses")
+        raise SyntaxError("SyntaxError: not matching parentheses")
     else:
         index_close = expression.index(')')
         expression = expression[:index_close]
         if '(' not in expression:
-            raise ValueError("Invalid character: not matching parentheses")
+            raise SyntaxError("SyntaxError: not matching parentheses")
         expression = expression[::-1]
         index_open = index_close - 1 - expression.index("(")
         return index_open, index_close
@@ -91,13 +89,10 @@ def find_sub_expression(expression: list) -> tuple[int, int]:
 
 def convert_sub_to_one_operand(expression: list, operators: dict[str, type[Operator]]) -> Token:
     if len(expression) == 0:
-        raise ValueError(f"syntax: no expression between parentheses")
+        raise SyntaxError("SyntaxError: no expression between parentheses")
     expression = treat_unary_minus(expression, operators)
     expression = treat_sign_minus(expression, operators)
-    try:
-        valid_operator_sequence(expression, operators)
-    except ValueError as e:
-        raise SyntaxError(e)
+    valid_operator_sequence(expression, operators)
     operators_in_expression = arrange_operators(expression, operators)
     length = len(operators_in_expression)
     for _ in range(length):
@@ -121,7 +116,7 @@ def convert_sub_to_one_operand(expression: list, operators: dict[str, type[Opera
                 del expression[index_operator : index_operator + 2]
                 expression.insert(index_operator , unary_cls(token))
     if len(expression) > 1:
-        raise SyntaxError(f"operands with no operator between them")
+        raise SyntaxError(f"SyntaxError: operands with no operator between them")
     return Operand(expression[0].evaluate())
 
 def arrange_operators(expression: list, operators: dict[str, type[Operator]]) -> list[str]:
@@ -168,7 +163,7 @@ def treat_unary_minus(expression: list, operators: dict[str, type[Operator]]) ->
             count = (count + 1) % 2
             expression = expression[1:]
         if not isinstance(expression[0], Operand):
-            raise SyntaxError(f"Unary minus must be tied to Operand only")
+            raise SyntaxError(f"SyntaxError: Unary minus must be tied to Operand only")
         if count == 1:
             expression.insert(0, new_sign)
     return expression
@@ -210,4 +205,6 @@ def convert_char_to_tokens(expression: list[str]) -> list:
         tokens.append(Operand(float(num_str)))
     return tokens
 
-main()
+
+if __name__ == "__main__":
+    main()
