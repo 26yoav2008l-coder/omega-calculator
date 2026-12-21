@@ -23,6 +23,7 @@ def valid_num_sequence(expression: list) -> None:
                 raise SyntaxError(f"between two operands there must be an operator: {expression[index]}")
         index += 1
 
+
 def empty_check(expression: list) ->None:
     for char in expression:
         if isinstance(char, Operand):
@@ -57,6 +58,28 @@ def one_tilde_only(expression: list[str], operators: dict[str, type[Operator]], 
         count += 1
     if count + index == len(expression):
         raise SyntaxError(f"operator {expression[index]} must be assigned an operand")
+
+def check_unary_neighbors(expression: list[str], operators: dict[str, type[Operator]], index: int) -> None:
+    if issubclass(operators[expression[index]],TildaOperator):
+            one_tilde_only(expression, operators, index)
+
+    unary_cls: type[UnaryOperator] = operators[expression[index]]
+    if unary_cls.get_associativity() == 'right':
+        if index == len(expression) - 1:
+            raise SyntaxError(f"operator {expression[index]} must be assigned an operand")
+        char = expression[index + 1]
+    else:
+        if index == 0:
+            raise SyntaxError(f"operator {expression[index]} must be assigned an operand")
+        char = expression[index - 1]
+
+    if char in operators.keys():
+        if issubclass(operators[char],UnaryOperator):
+            unary_cls_neighbor: type[UnaryOperator] = operators[char]
+            if unary_cls.get_associativity() != unary_cls_neighbor.get_associativity():
+                raise SyntaxError(f"unary operators {expression[index]} and {char} must hold same associativity")
+            if unary_cls.get_level() > unary_cls_neighbor.get_level():
+                raise SyntaxError(f"the two unary operators: {expression[index]} and {char} are placed in the wrong order")
 
 def valid_num(num: str) -> None:
     count = 0
