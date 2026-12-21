@@ -1,4 +1,3 @@
-from tokens_operands import *
 from validation import *
 from operators import (
     Operator,
@@ -47,12 +46,24 @@ def set_valid_to_use_operators()-> dict[str, type[Operator]]:
         "#": SumOperator,
     }
     return operators
+def set_valid_to_use_symbols()-> list[str]:
+    symbols = ['(', ')', '.', ' ', '\t']
+    return symbols
+
+def remove_unwanted_characters(expression: list[str]) -> list[str]:
+    return [token for token in expression if token not in (" ", "\t")]
 
 def parse(expression: str) -> float:
     operators: dict[str, type[Operator]] = set_valid_to_use_operators()
-    valid_input(expression,operators , ('(', ')', '.', ' '))
-    expression = list(expression.replace(" ",""))
+    symbols: list[str] = set_valid_to_use_symbols()
+    valid_characters(expression, operators, symbols)
+    expression = list(expression)
     expression = convert_char_to_tokens(expression)
+    expression = remove_unwanted_characters(expression)
+    try:
+        valid_input(expression)
+    except ValueError as e:
+        print(e)
     generate_new_minus_signs(operators)
     while '(' in expression:
         index_open, index_close = find_sub_expression(expression.copy())
@@ -83,6 +94,10 @@ def convert_sub_to_one_operand(expression: list, operators: dict[str, type[Opera
         raise ValueError(f"syntax: no expression between parentheses")
     expression = treat_unary_minus(expression, operators)
     expression = treat_sign_minus(expression, operators)
+    try:
+        valid_operator_sequence(expression, operators)
+    except ValueError as e:
+        raise SyntaxError(e)
     operators_in_expression = arrange_operators(expression, operators)
     length = len(operators_in_expression)
     for _ in range(length):
@@ -105,7 +120,8 @@ def convert_sub_to_one_operand(expression: list, operators: dict[str, type[Opera
                 token: Token = expression[index_operator + 1]
                 del expression[index_operator : index_operator + 2]
                 expression.insert(index_operator , unary_cls(token))
-
+    if len(expression) > 1:
+        raise SyntaxError(f"operands with no operator between them")
     return Operand(expression[0].evaluate())
 
 def arrange_operators(expression: list, operators: dict[str, type[Operator]]) -> list[str]:
@@ -145,11 +161,14 @@ def _resolve_operator_key(operator_cls: type, operators: dict[str, type[Operator
 
 def treat_unary_minus(expression: list, operators: dict[str, type[Operator]]) -> list:
     new_sign :str = _resolve_operator_key(UnaryMinusOperator, operators)
+    index :int = 0
     if expression[0] == '-' :
         count: int = 0
-        while expression[0] == '-':
+        while index < len(expression) - 1 and expression[0] == '-':
             count = (count + 1) % 2
             expression = expression[1:]
+        if not isinstance(expression[0], Operand):
+            raise SyntaxError(f"Unary minus must be tied to Operand only")
         if count == 1:
             expression.insert(0, new_sign)
     return expression
@@ -164,7 +183,7 @@ def treat_sign_minus(expression: list, operators: dict[str,type[Operator]]) -> l
                 count += 1
             if count>0:
                 if i + 1 + count > len(expression) - 1 or not isinstance(expression[i + 1 + count],Operand):
-                    raise SyntaxError(f"Syntax error: sign minus sign must be tied to Operand only")
+                    raise SyntaxError(f"Syntax error: minus sign must be tied to Operand only")
                 del expression[i + 1 : i + 1 + count]
                 if count % 2 == 1:
                     expression.insert(i + 1, new_sign)
@@ -187,6 +206,7 @@ def convert_char_to_tokens(expression: list[str]) -> list:
             tokens.append(char)
 
     if num_str:
+        valid_num(num_str)
         tokens.append(Operand(float(num_str)))
     return tokens
 
