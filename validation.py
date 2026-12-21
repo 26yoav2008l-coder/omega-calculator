@@ -23,6 +23,17 @@ def valid_num_sequence(expression: list) -> None:
                 raise SyntaxError(f"between two operands there must be an operator: {expression[index]}")
         index += 1
 
+def valid_operator_sequence(expression: list[str], operators: dict[str, type[Operator]]) -> None:
+    empty_check(expression)
+    index: int = 0
+    while index < len(expression):
+        char = expression[index]
+        if char in operators.keys():
+            if issubclass(operators[char],BinaryOperator):
+                check_binary_neighbors(expression, operators, index)
+            else:
+                check_unary_neighbors(expression, operators, index)
+        index += 1
 
 def empty_check(expression: list) ->None:
     for char in expression:
