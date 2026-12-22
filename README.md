@@ -48,7 +48,7 @@ python main.py
 ### Interactive Session Example
 
 ```text
-Enter an expression to calculate: (2 + 5 * 3) \$ 20
+Enter an expression to calculate: (2 + 5 * 3) $ 20
 20.0
 enter another expression, or "END" to end run
 Enter an expression to calculate: ~-4!
